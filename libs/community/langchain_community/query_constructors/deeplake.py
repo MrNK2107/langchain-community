@@ -27,6 +27,11 @@ OPERATOR_TO_TQL = {
 }
 
 
+def _escape_tql_string(value: str) -> str:
+    """Escape a string for inclusion in a single-quoted TQL literal."""
+    return value.replace("\\", "\\\\").replace("'", "\\'")
+
+
 def can_cast_to_float(string: str) -> bool:
     """Check if a string can be cast to a float."""
     try:
@@ -75,8 +80,9 @@ class DeepLakeTranslator(Visitor):
             return "(" + (" or ").join(tql) + ")"
 
         if not can_cast_to_float(comparison.value):
-            values = f"'{values}'"
-        return f"metadata['{comparison.attribute}'] {comparator} {values}"
+            values = f"'{_escape_tql_string(str(values))}'"
+        attribute = _escape_tql_string(comparison.attribute)
+        return f"metadata['{attribute}'] {comparator} {values}"
 
     def visit_structured_query(
         self, structured_query: StructuredQuery

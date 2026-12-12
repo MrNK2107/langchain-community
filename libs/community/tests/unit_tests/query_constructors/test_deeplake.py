@@ -20,6 +20,26 @@ def test_visit_comparison() -> None:
     assert expected == actual
 
 
+def test_visit_comparison_escapes_quotes_in_string_values() -> None:
+    comp = Comparison(
+        comparator=Comparator.EQ, attribute="bar", value="baz' or '1' == '1"
+    )
+    expected = r"metadata['bar'] == 'baz\' or \'1\' == \'1'"
+    assert DEFAULT_TRANSLATOR.visit_comparison(comp) == expected
+
+
+def test_visit_comparison_escapes_quotes_in_attribute() -> None:
+    comp = Comparison(comparator=Comparator.EQ, attribute="ba'r", value="baz")
+    expected = r"metadata['ba\'r'] == 'baz'"
+    assert DEFAULT_TRANSLATOR.visit_comparison(comp) == expected
+
+
+def test_visit_comparison_escapes_backslashes_in_string_values() -> None:
+    comp = Comparison(comparator=Comparator.EQ, attribute="bar", value="a\\b")
+    expected = r"metadata['bar'] == 'a\\b'"
+    assert DEFAULT_TRANSLATOR.visit_comparison(comp) == expected
+
+
 def test_visit_operation() -> None:
     op = Operation(
         operator=Operator.AND,
